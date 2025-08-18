@@ -40,7 +40,7 @@ public class AuthService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        String token = jwtUtil.generateToken(user.getEmail());
-        return new LoginResponse(token, user.getName(), user.getEmail());
+        String token = jwtUtil.generateToken(user.getName(), user.getEmail());
+        return new LoginResponse(token);
     }
 }

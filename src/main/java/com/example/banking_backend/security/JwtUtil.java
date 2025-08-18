@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.security.Key;
 import java.util.Date;
+import java.util.Map;
 
 @Component
 public class JwtUtil {
@@ -20,21 +21,33 @@ public class JwtUtil {
         this.expMs = expMs;
     }
 
-    public String generateToken(String subject) {
+    // ✅ Generate token with name + email
+    public String generateToken(String name, String email) {
         return Jwts.builder()
-                .setSubject(subject)
+                .setClaims(Map.of(
+                        "name", name,
+                        "email", email
+                ))
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expMs))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    public String extractSubject(String token) {
+    // ✅ Extract all claims
+    private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+                .getBody();
+    }
+
+    public String extractName(String token) {
+        return extractAllClaims(token).get("name", String.class);
+    }
+
+    public String extractEmail(String token) {
+        return extractAllClaims(token).get("email", String.class);
     }
 }
